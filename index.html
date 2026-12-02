@@ -42,7 +42,7 @@ p{text-wrap:pretty}
 
 /* fejléc */
 .fej{position:fixed;left:0;right:0;top:0;z-index:50;height:var(--fej);display:flex;align-items:center;gap:28px;padding:0 max(24px,4vw);transition:background .4s}
-.fej.hatter{background:#06141af2}
+.fej.hatter{background:#06141a}
 .fej .logo{height:28px;width:auto}
 .fej nav{display:flex;gap:28px;margin-left:auto}
 .fej nav a{font-size:15px;font-weight:500;text-decoration:none;color:#ffffffd9}
@@ -215,7 +215,7 @@ footer nav a:hover{color:#fff}
   .sav.rolunk .szov{left:auto;bottom:auto}
   .adat-sor{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
   footer{padding:40px 20px calc(36px + var(--bar))}
-  .savo{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#06141af5;border-top:1px solid var(--vonal)}
+  .savo{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#06141a;border-top:1px solid var(--vonal)}
   .savo .gomb{flex:1;min-height:48px;padding:0 10px}
 }
 /* alacsony telefonkijelző: tömörebb adatkártyák, hogy ne fussanak a forrásszövegre */
@@ -232,6 +232,43 @@ footer nav a:hover{color:#fff}
   .adatok .kartya b{font-size:15.5px}
   .adatok .kartya span{font-size:11px;margin-top:0}
 }
+/* telefonon a szöveg sosem kerül fotóra vagy autóra */
+.forras-m{display:none}
+@media (max-width:860px){
+  .forras{display:none}
+  .forras-m{display:block;margin-top:16px;font-size:11px;line-height:1.45;color:#ffffff8c}
+  /* márka-jelenet: fent a fülek, alatta a fotó (--ft, --fh: a JS méri), alatta a szöveg tömör alapon */
+  html:not(.rm) .mj{--alap:#041d3a;background:var(--alap);z-index:0}   /* saját réteg: a Hyundai takarói ne üljenek az MG-re */
+  html:not(.rm) .mj.mg{--alap:#3a0610}
+  html:not(.rm) .mj img{inset:auto;left:0;top:var(--ft,104px);height:var(--fh,30svh)}
+  html:not(.rm) .mj::before{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:var(--ft,104px);background:var(--alap)}
+  html:not(.rm) .mj::after{z-index:1;inset:calc(var(--ft,104px) + var(--fh,30svh) - 24px) 0 0 0;background:linear-gradient(180deg,transparent 0,var(--alap) 23px)}
+  /* Rólunk: előbb a szöveg, utána külön a légi fotó */
+  .sav.rolunk{display:flex;flex-direction:column;align-items:stretch;height:auto;min-height:0;padding:0}
+  .sav.rolunk .szov{padding:56px 20px 32px;width:auto}
+  .sav.rolunk>img{order:1;position:relative;inset:auto;width:100%;height:auto;aspect-ratio:4/3}
+  .sav.rolunk::after{display:none}
+}
+@media (max-width:860px) and (max-height:700px){
+  .mszov{bottom:calc(var(--bar) + 12px)}
+  .mszov .jel{height:26px;margin-bottom:2px}
+  .mszov.mg .jel{height:34px}
+  .mszov h2{margin:6px 0 8px;font-size:23px}
+  .mszov p{font-size:14px;line-height:1.45;margin-bottom:12px}
+  .mszov small{margin-top:8px;font-size:11px}
+  .mszov .gomb{min-height:42px}
+}
+/* a nyitószöveg se lógjon az autóra: nagyon alacsony telefonon tömörebb, asztalon keskenyebb bekezdés */
+@media (max-width:860px) and (max-height:620px){
+  .hero h1{font-size:24px;margin:8px 0}
+  .hero>p.le{font-size:14px;line-height:1.45;margin-bottom:10px}
+  .hero .nyitva{font-size:12px}
+}
+@media (min-width:861px){.hero>p.le{max-width:min(500px,31vw)}}
+/* horgony-méréshez a szakasz legyen a viszonyítási pont */
+.szerviz,.elerhetoseg{position:relative}
+@media (min-width:861px){.sz-racs{align-items:start}}
+
 /* csökkentett mozgás: nincs görgetős film, a Tucson áll, az adatok normál sorrendben */
 .rm .film{height:100vh;height:100svh}
 .rm .adatok,.rm .zaro,.rm .gorgess{display:none}
@@ -285,6 +322,7 @@ footer nav a:hover{color:#fff}
     <div class="adatok" id="adatok">
       <p class="cimke"><i></i>Hyundai Tucson · a gyártó adataiból</p>
       <div class="kartyak" id="kartyak"></div>
+      <p class="forras-m">Hyundai Tucson (gyári konfigurátorkép). Az autó adatai: konfigurator.hyundai.hu, 2026-12-02. Mintaoldal: a képek a gyártó anyagai.</p>
     </div>
 
     <div class="zaro" id="zaro">
@@ -302,6 +340,7 @@ footer nav a:hover{color:#fff}
 <section class="static-adatok" aria-label="A Tucson adatai">
   <p class="cimke"><i></i>Hyundai Tucson · a gyártó adataiból</p>
   <div class="kartyak" id="kartyak2"></div>
+  <p class="forras-m">Hyundai Tucson (gyári konfigurátorkép). Az autó adatai: konfigurator.hyundai.hu, 2026-12-02. Mintaoldal: a képek a gyártó anyagai.</p>
 </section>
 
 <!-- 2. JELENET: két márka, lefedő áttűnés -->
@@ -488,7 +527,7 @@ const hero=$('#hero'), adatok=$('#adatok'), zaro=$('#zaro'), gorg=$('#gorgess'),
 const lite=(navigator.connection&&(navigator.connection.saveData||/2g/.test(navigator.connection.effectiveType||'')));
 const SET=(lite||innerWidth<=860)?'m':'d';   /* telefonon és adatkímélő módban a kisebb (800 px) készlet */
 /* Sűrű kockasorozat: j=(g-29)*32, vagyis a gyári 10°-os lépések közé 31-31 számított köztes kocka kerül (kb. 0,3°-os lépés).
-   j=224..448 (g=36..43). A j%32==0 kockák az eredetiek, a többi optikai árammal készült. */
+   j=224..448 (g=36..43). A j%32==0 kockák az eredetiek, a többi optikai árammal készült (forras/koztes.py). */
 const KD=32, J0=224, J1=448, REST=320;   /* j<56 (az autó szemből) szellemképes volt a számított kockákon: nem használjuk */
 const imgs={}; let betoltott=0;
 /* sorrend: előbb az eredeti kockák a használat sorrendjében (nyugalmi póz, majd a fordulat), utána a fél-, végül a negyedlépések a nyugalmi pózhoz közelről kifelé */
@@ -550,7 +589,7 @@ function lampak(g){
 /* ---- kerékforgás az elguruláskor / beguruláskor (csak az oldalnézeti kockán) ----
    A felni és a gumiperem a fotóból kivágott, kiegyenlített fényű tárcsa (-l); a saját síkjában forog, a fény (-f) állva marad rajta.
    Gyorsan a körkörösen elmosott tárcsára (-b) úszik át. Szög = megtett út / gördülő sugár: a gumi kerületi sebessége = az autó sebessége.
-   A koordináták a nagy kockakészlet pixelei (1280 px széles) */
+   A koordináták a nagy kockakészlet pixelei (1280 px széles); gyártás: forras/kerek.py. */
 const KEREK={"W":1280,"Rc":84,"talp":99.7,"kullo":5,"k":[{"n":"e","cx":246.2,"cy":375.32,"A":71.01,"B":72.08,"fi":116.3},{"n":"h","cx":994.1,"cy":375.24,"A":71.03,"B":71.98,"fi":68.7}]};
 const KULLO=Math.PI*2/KEREK.kullo;
 const kkep=KEREK.k.map(k=>{const o={...k}; let kesz=0; for(const t of ['l','b','f']){const im=new Image(); im.decoding='async'; im.onload=()=>{if(++kesz===3){o.kesz=true;lay.dirty=true;ebreszt()}}; im.src=`assets/wheel/${k.n}-${t}.webp`; o[t]=im} return o});
@@ -751,7 +790,7 @@ const FEL=sm;
 let fut=false, last=0, raf=0, frameN=0, lastX=null, lastT=0;
 function szegmens(rect,vh){return rect.bottom>-60&&rect.top<vh+60}
 function kor(ts){
-  fut=false; savoMer(); if(lay.dirty)elrendez();
+  fut=false; savoMer(); if(lay.dirty){elrendez();markaMer()}
   const vh=innerHeight, y=scrollY, dt=last?Math.min(.06,(ts-last)/1000):.016; last=ts;
   fej.classList.toggle('hatter',y>vh*.5);
   if(!mozgas){ /* csökkentett mozgás: egyetlen álló kép, lámpák égnek */
@@ -817,6 +856,7 @@ function kor(ts){
 }
 function sceneRest(vh){
   for(const s of savok){
+    if(innerWidth<=860&&s.e.classList.contains('rolunk')){s.img.style.transform='none';continue}
     const r=s.e.getBoundingClientRect(); if(!szegmens(r,vh))continue;
     const t=((r.top+r.height/2)-vh/2)/(vh/2+r.height/2);
     s.img.style.transform=mozgas?`translate3d(0,${(-t*r.height*.06).toFixed(1)}px,0) scale(${(1.04+.05*(.5-t/2)).toFixed(4)})`:'none';
@@ -843,6 +883,30 @@ addEventListener('pageshow',()=>{lay.dirty=true;ebreszt()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;ebreszt()}});
 if(window.ResizeObserver)new ResizeObserver(()=>{lay.dirty=true;ebreszt()}).observe(szin);
 savoMer(); elrendez(); ebreszt();
+
+/* ---- márka-jelenet telefonon: a fotó a fülek és a szöveg közötti helyet kapja ---- */
+function markaMer(){
+  const ft=fej.offsetHeight+50, teteje=Math.min(mHy.offsetTop,mMg.offsetTop);
+  mszin.style.setProperty('--ft',ft+'px');
+  mszin.style.setProperty('--fh',Math.max(0,teteje-ft-6)+'px');
+}
+/* ---- horgony-ugrás: a szakasz címkéje 30 px-szel a fejléc alá érkezzen (se levágás, se nagy üres tér) ---- */
+function horgonyMer(){
+  const fm=fej.offsetHeight;
+  for(const sz of $$('main section[id]')){
+    if(sz.id==='film')continue;
+    if(sz.id==='szalon'&&root.classList.contains('rm')){sz.style.scrollMarginTop=fm+'px';continue}
+    let c=sz.querySelector('.msor')||sz.querySelector('.cimke'); if(!c)continue;
+    let y=0; for(let e=c;e&&e!==sz;e=e.offsetParent)y+=e.offsetTop;
+    if(sz.id==='szalon')y=fm+(lay.mobil?18:26);
+    sz.style.scrollMarginTop=Math.round(fm+30-y)+'px';
+  }
+}
+const mindketto=()=>{savoMer();markaMer();horgonyMer()};
+for(const e of ['resize','orientationchange','load'])addEventListener(e,mindketto);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(mindketto);
+addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a[href^="#"]'))horgonyMer()},true);
+mindketto();
 })();
 </script>
 </body>
