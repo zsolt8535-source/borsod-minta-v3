@@ -218,25 +218,32 @@ footer nav a:hover{color:#fff}
   .savo{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#06141a;border-top:1px solid var(--vonal)}
   .savo .gomb{flex:1;min-height:48px;padding:0 10px}
 }
-/* alacsony telefonkijelző: tömörebb adatkártyák, hogy ne fussanak a forrásszövegre */
-@media (max-width:860px) and (max-height:700px){
-  .adatok{top:calc(var(--fej) + 8px)}
-  .adatok .cimke{margin-bottom:10px;font-size:11.5px}
-  .adatok .kartyak{gap:7px}
-  .adatok .kartya{padding-top:7px}
-  .adatok .kartya b{font-size:17px}
-  .adatok .kartya span{font-size:12px;margin-top:2px;line-height:1.4}
+/* adatkártyák telefonon: középen, a rendelkezésre álló magassághoz igazodó térközzel */
+@media (max-width:860px){
+  .adatok{top:var(--fej);bottom:var(--bar);display:flex;flex-direction:column;justify-content:center}
+  .adatok .cimke{margin-bottom:clamp(12px,3.4svh,32px)}
+  .adatok .kartyak{gap:clamp(8px,2.8svh,28px)}
+  .adatok .kartya{padding-top:clamp(9px,2.6svh,26px)}
+  .adatok .kartya b{font-size:clamp(17px,2.8svh,20.5px)}
+  .adatok .kartya span{font-size:14px;line-height:1.45}
+  .adatok .kartya small{grid-row:1 / span 2;align-self:start;line-height:1.35;padding-top:4px}
 }
+@media (max-width:380px){.adatok .cimke{letter-spacing:.08em;font-size:11.5px}}
 @media (max-width:860px) and (max-height:600px){
+  .adatok .cimke{margin-bottom:8px;font-size:11.5px}
+  .adatok .kartyak{gap:6px}
+  .adatok .kartya{padding-top:6px}
+  .adatok .kartya b{font-size:16.5px;line-height:1.2}
+  .adatok .kartya span{font-size:12.5px;margin-top:1px;line-height:1.35}
+}
+@media (max-width:860px) and (max-height:520px){
   .adatok .cimke{display:none}
-  .adatok .kartya b{font-size:15.5px}
-  .adatok .kartya span{font-size:11px;margin-top:0}
+  .adatok .kartya b{font-size:16px}
+  .adatok .kartya span{font-size:12px;margin-top:0}
 }
 /* telefonon a szöveg sosem kerül fotóra vagy autóra */
-.forras-m{display:none}
+.kesz .forras-lab{flex-basis:100%}
 @media (max-width:860px){
-  .forras{display:none}
-  .forras-m{display:block;margin-top:16px;font-size:11px;line-height:1.45;color:#ffffff8c}
   /* márka-jelenet: fent a fülek, alatta a fotó (--ft, --fh: a JS méri), alatta a szöveg tömör alapon */
   html:not(.rm) .mj{--alap:#041d3a;background:var(--alap);z-index:0}   /* saját réteg: a Hyundai takarói ne üljenek az MG-re */
   html:not(.rm) .mj.mg{--alap:#3a0610}
@@ -263,6 +270,9 @@ footer nav a:hover{color:#fff}
   .hero h1{font-size:24px;margin:8px 0}
   .hero>p.le{font-size:14px;line-height:1.45;margin-bottom:10px}
   .hero .nyitva{font-size:12px}
+  .zaro h2{font-size:23px;margin:8px 0}
+  .zaro p{font-size:14px;line-height:1.45;margin-bottom:12px}
+  .zaro .gomb{min-height:40px}
 }
 @media (min-width:861px){.hero>p.le{max-width:min(500px,31vw)}}
 /* horgony-méréshez a szakasz legyen a viszonyítási pont */
@@ -322,7 +332,6 @@ footer nav a:hover{color:#fff}
     <div class="adatok" id="adatok">
       <p class="cimke"><i></i>Hyundai Tucson · a gyártó adataiból</p>
       <div class="kartyak" id="kartyak"></div>
-      <p class="forras-m">Hyundai Tucson (gyári konfigurátorkép). Az autó adatai: konfigurator.hyundai.hu, 2026-12-02. Mintaoldal: a képek a gyártó anyagai.</p>
     </div>
 
     <div class="zaro" id="zaro">
@@ -332,7 +341,6 @@ footer nav a:hover{color:#fff}
       <div class="gombok"><a class="gomb tele" href="https://borsodauto.hu/szalonautok/">Tesztvezetés <i>→</i></a><a class="gomb" href="#szerviz">Szervizidőpont</a></div>
     </div>
 
-    <p class="forras">Hyundai Tucson (gyári konfigurátorkép). Az autó adatai: konfigurator.hyundai.hu, 2026-12-02. Mintaoldal: a képek a gyártó anyagai.</p>
     <div class="gorgess" id="gorgess">Görgessen<i></i></div>
   </div>
 </section>
@@ -340,7 +348,6 @@ footer nav a:hover{color:#fff}
 <section class="static-adatok" aria-label="A Tucson adatai">
   <p class="cimke"><i></i>Hyundai Tucson · a gyártó adataiból</p>
   <div class="kartyak" id="kartyak2"></div>
-  <p class="forras-m">Hyundai Tucson (gyári konfigurátorkép). Az autó adatai: konfigurator.hyundai.hu, 2026-12-02. Mintaoldal: a képek a gyártó anyagai.</p>
 </section>
 
 <!-- 2. JELENET: két márka, lefedő áttűnés -->
@@ -462,6 +469,7 @@ footer nav a:hover{color:#fff}
     </nav>
   </div>
   <div class="kesz">
+    <span class="forras-lab">Hyundai Tucson (gyári konfigurátorkép). Az autó adatai: konfigurator.hyundai.hu, 2026-12-02. Mintaoldal: a képek a gyártó anyagai.</span>
     <span>Mintaoldal – nem a cég éles weboldala. A cég fotóinak felhasználását a cégnek, a Hyundai- és MG-képekét a gyártónak kell jóváhagynia.</span>
     <span>Készítette: Klima Zsolt · <a href="https://onlinekatapultstudio.hu">onlinekatapultstudio.hu</a></span>
   </div>
@@ -485,7 +493,7 @@ const ADATOK=[
  ['Motor','1.6 T-GDi','benzines'],
  ['Váltó','Kézi vagy duplakuplungos','6 vagy 7 fokozat, a motortól függően'],
  ['Hajtás','Első- vagy összkerékhajtás','2WD / 4WD változat'],
- ['Felszereltség','Comfort · Trend · Black Edition · Executive · N Line','a konfigurátor szerint']
+ ['Felszereltség','Comfort · Trend · Black Edition · Executive · N\u00a0Line','a konfigurátor szerint']
 ];
 const kartyaHtml=ADATOK.map(a=>`<div class="kartya"><small>${a[0]}</small><b>${a[1]}</b><span>${a[2]}</span></div>`).join('');
 $('#kartyak').innerHTML=kartyaHtml; $('#kartyak2').innerHTML=kartyaHtml;
@@ -642,6 +650,9 @@ function elrendez(){
     lay.drawW=Math.min(W*1.06,H*.7*2.2,(W-2*Math.max(14,W*.04))/.933);lay.drawH=lay.drawW*281/640;lay.baseY=H-bar-H*.085;lay.xr=W*.5+lay.drawW*.014}
   else{lay.drawW=Math.min(W*.64,H*2.0);lay.drawH=lay.drawW*281/640;lay.baseY=H*.80;lay.xr=W*.675}
   lay.fy=lay.baseY-lay.drawH*(lay.mobil?.14:.17);
+  const fm=fej.offsetHeight;
+  lay.emFel=Math.max(0,lay.baseY-lay.drawH*.32-(fm+(H-bar-fm)/2));   /* eddig emelkedhet: az autó a látható rész közepére */
+  lay.emLe=Math.max(0,(H-bar-12)-lay.fy);                              /* eddig süllyedhet: a padló vonala az alsó sáv fölé, a kártyák alá */
   /* tükör-vászon (CSS-pixel felbontás) */
   rc=rc||document.createElement('canvas'); rc.width=Math.ceil(lay.drawW)+4; rc.height=Math.ceil(lay.drawH*.55); rctx=rc.getContext('2d');
   lay.dirty=false;
@@ -682,8 +693,18 @@ function csillag(x,y,r,sx,a,sz){ /* lámpafény: 'lighter' */
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,6.2832);ctx.fill();ctx.restore();
 }
 let forog=false;
+/* a színpad függőleges helye a görgetés szerint (csak telefonon): 0 = alap, 1 = középre emelve, -1 = lesüllyesztve */
+const arnyekEl=$('.arnyek');
+const SZINPAD=[[.07,0],[.17,1],[.405,1],[.475,-1],[.625,-1],[.68,1],[.85,1],[.915,0]];
+function szinpad(p){
+  if(p<=SZINPAD[0][0]||p>=SZINPAD[SZINPAD.length-1][0])return 0;
+  let i=1; while(p>SZINPAD[i][0])i++;
+  const [a,va]=SZINPAD[i-1], [b,vb]=SZINPAD[i];
+  return lerp(va,vb,sm(cl((p-a)/(b-a))));
+}
+const emel=st=>{const k=st.em||0; return lay.mobil?k*(k>0?lay.emFel:lay.emLe):0};
 function rajz(ts,st){
-  const {W,H,dpr,drawW,drawH,baseY,fy,xr}=lay, ctx2=ctx;
+  const {W,H,dpr,drawW,drawH,xr}=lay, ctx2=ctx, em=emel(st), baseY=lay.baseY-em, fy=lay.fy-em;
   ctx2.setTransform(dpr,0,0,dpr,0,0); ctx2.clearRect(0,0,W,H);
   const ido=ts/1000, on=st.on, ons=Math.min(1.35,on+st.flare*.5);
   const par=-st.xo*.045;   /* a háttér a haladással ellentétesen, lassabban mozdul (kis parallax) */
@@ -816,10 +837,12 @@ function kor(ts){
     /* sebesség (px/s) a mozgásnyomhoz */
     const dx=lastX===null?0:st.xo-lastX; const sebN=Math.abs(dx)>lay.W*.4?0:dx/Math.max(.001,dt); lastX=st.xo; S.seb+=(sebN-S.seb)*(1-Math.exp(-dt/.08));
     st.seb=S.seb; if(!introKesz){st.seb=0}
+    st.em=introKesz?szinpad(S.q):0;
+    arnyekEl.style.opacity=lay.mobil?(1-Math.max(0,st.em)).toFixed(3):'';   /* a felső sötétítés csak a szöveghez kell, a középre emelt autót ne szürkítse */
     if(introKesz)kerekAllapot(st.xo,lay.drawW,dt); else{KR.th=KR.elozo=KR.el=0}
     if(KR.el>0)tovabb=true;
     rajz(ts,st);
-    if(window.__naplo)window.__naplo.push({ts,p:S.q,xo:st.xo,g:st.g,th:KR.th,el:KR.el,r:KR.r,forog:forog,bal:lay.xr+st.xo-lay.drawW/2,fent:lay.baseY-lay.drawH*232/281,w:lay.drawW,dpr:lay.dpr});   /* mérési napló (csak ha a teszt bekapcsolja) */
+    if(window.__naplo)window.__naplo.push({ts,p:S.q,xo:st.xo,g:st.g,th:KR.th,el:KR.el,r:KR.r,forog:forog,bal:lay.xr+st.xo-lay.drawW/2,fent:lay.baseY-emel(st)-lay.drawH*232/281,w:lay.drawW,dpr:lay.dpr});   /* mérési napló (csak ha a teszt bekapcsolja) */
     /* szövegek */
     const p=S.p;
     const hf=1-sm(cl((p-.04)/.07)); hero.style.opacity=hf.toFixed(3); hero.style.transform=`translate3d(0,${((1-hf)*-24).toFixed(1)}px,0)`; hero.style.visibility=hf>.01?'visible':'hidden'; hero.style.pointerEvents=hf>.4?'auto':'none';
@@ -846,7 +869,7 @@ function kor(ts){
     elv.style.left=`calc(${X.toFixed(2)}% - 1px)`; elv.style.opacity=(w>.003&&w<.997?1:0);
     mimgs[0].style.transform=`translate3d(${(-p*3).toFixed(2)}%,${((p-.5)*-5).toFixed(2)}%,0) scale(${(1.08-.05*p).toFixed(4)})`;
     mimgs[1].style.transform=`translate3d(${((1-w)*5+ (0.5-p)*2).toFixed(2)}%,0,0) scale(${(1.10-.06*w).toFixed(4)})`;
-    const ha=1-sm(cl((p-.30)/.16)), ma=sm(cl((p-.62)/.14));
+    const ha=lay.mobil?1-sm(cl((p-.42)/.08)):1-sm(cl((p-.30)/.16)), ma=lay.mobil?sm(cl((p-.50)/.08)):sm(cl((p-.62)/.14));
     mHy.style.opacity=ha; mHy.style.visibility=ha>.01?'visible':'hidden'; mHy.style.transform=`translate3d(${(-(1-ha)*40).toFixed(1)}px,0,0)`;
     mMg.style.opacity=ma; mMg.style.visibility=ma>.01?'visible':'hidden'; mMg.style.transform=`translate3d(${((1-ma)*40).toFixed(1)}px,0,0)`;
     mHyJ.style.setProperty('--k',(cl(p/.5)*100).toFixed(1)+'%'); mMgJ.style.setProperty('--k',(cl((p-.5)/.5)*100).toFixed(1)+'%');
