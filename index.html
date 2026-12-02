@@ -218,6 +218,20 @@ footer nav a:hover{color:#fff}
   .savo{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#06141af5;border-top:1px solid var(--vonal)}
   .savo .gomb{flex:1;min-height:48px;padding:0 10px}
 }
+/* alacsony telefonkijelző: tömörebb adatkártyák, hogy ne fussanak a forrásszövegre */
+@media (max-width:860px) and (max-height:700px){
+  .adatok{top:calc(var(--fej) + 8px)}
+  .adatok .cimke{margin-bottom:10px;font-size:11.5px}
+  .adatok .kartyak{gap:7px}
+  .adatok .kartya{padding-top:7px}
+  .adatok .kartya b{font-size:17px}
+  .adatok .kartya span{font-size:12px;margin-top:2px;line-height:1.4}
+}
+@media (max-width:860px) and (max-height:600px){
+  .adatok .cimke{display:none}
+  .adatok .kartya b{font-size:15.5px}
+  .adatok .kartya span{font-size:11px;margin-top:0}
+}
 /* csökkentett mozgás: nincs görgetős film, a Tucson áll, az adatok normál sorrendben */
 .rm .film{height:100vh;height:100svh}
 .rm .adatok,.rm .zaro,.rm .gorgess{display:none}
@@ -533,6 +547,47 @@ function lampak(g){
   return A.map((p,j)=>p.map((v,k)=>lerp(v,B[j][k],t)));
 }
 
+/* ---- kerékforgás az elguruláskor / beguruláskor (csak az oldalnézeti kockán) ----
+   A felni és a gumiperem a fotóból kivágott, kiegyenlített fényű tárcsa (-l); a saját síkjában forog, a fény (-f) állva marad rajta.
+   Gyorsan a körkörösen elmosott tárcsára (-b) úszik át. Szög = megtett út / gördülő sugár: a gumi kerületi sebessége = az autó sebessége.
+   A koordináták a nagy kockakészlet pixelei (1280 px széles) */
+const KEREK={"W":1280,"Rc":84,"talp":99.7,"kullo":5,"k":[{"n":"e","cx":246.2,"cy":375.32,"A":71.01,"B":72.08,"fi":116.3},{"n":"h","cx":994.1,"cy":375.24,"A":71.03,"B":71.98,"fi":68.7}]};
+const KULLO=Math.PI*2/KEREK.kullo;
+const kkep=KEREK.k.map(k=>{const o={...k}; let kesz=0; for(const t of ['l','b','f']){const im=new Image(); im.decoding='async'; im.onload=()=>{if(++kesz===3){o.kesz=true;lay.dirty=true;ebreszt()}}; im.src=`assets/wheel/${k.n}-${t}.webp`; o[t]=im} return o});
+const kompo=document.createElement('canvas'), kx=kompo.getContext('2d');
+const tarcsa=document.createElement('canvas'), tx=tarcsa.getContext('2d');
+const D=KEREK.Rc*4; tarcsa.width=tarcsa.height=D;
+const maszk=(()=>{const r=D/2, puha=Math.max(5,KEREK.Rc*.08)*2, g=tx.createRadialGradient(r,r,r-puha,r,r,r);
+  for(let i=0;i<=8;i++){const u=i/8, a=1-u*u*(3-2*u); g.addColorStop(u,`rgba(0,0,0,${a.toFixed(4)})`)} return g})();
+const kerekKesz=()=>kkep.every(k=>k.kesz);
+/* az autókocka az elforgatott kerekekkel (egy segédvásznon, hogy a tükörképben is forogjon) */
+function forgoAuto(ia,th,el){
+  const w=ia.naturalWidth, h=ia.naturalHeight, s=w/KEREK.W;
+  if(kompo.width!==w||kompo.height!==h){kompo.width=w;kompo.height=h}
+  kx.clearRect(0,0,w,h); kx.drawImage(ia,0,0);
+  for(const k of kkep){
+    tx.globalCompositeOperation='source-over'; tx.globalAlpha=1; tx.clearRect(0,0,D,D);
+    tx.save(); tx.translate(D/2,D/2); tx.rotate(th); tx.drawImage(k.l,-D/2,-D/2,D,D);
+    if(el>.004){tx.globalAlpha=el; tx.drawImage(k.b,-D/2,-D/2,D,D)}
+    tx.restore(); tx.globalAlpha=1;
+    tx.globalCompositeOperation='multiply'; tx.drawImage(k.f,0,0,D,D);
+    tx.globalCompositeOperation='destination-in'; tx.fillStyle=maszk; tx.fillRect(0,0,D,D);
+    const fi=k.fi*Math.PI/180, R=KEREK.Rc*s;
+    kx.save(); kx.translate(k.cx*s,k.cy*s); kx.rotate(fi); kx.scale(1,k.B/k.A); kx.rotate(-fi); kx.drawImage(tarcsa,-R,-R,2*R,2*R); kx.restore();
+  }
+  return kompo;
+}
+/* a kerék állapota egy képkockára: szög (rad) és elmosás-arány (0..1) */
+const KR={th:0,el:0,elozo:0};
+function kerekAllapot(xo,drawW,dt){
+  const r=KEREK.talp*drawW/KEREK.W;                 /* gördülő sugár képernyő-px-ben */
+  const th=xo/r, d=Math.abs(th-KR.elozo);           /* balra haladás: az óramutatóval ellentétes forgás */
+  const ugras=d*r>lay.W*.4;                         /* a képen kívüli átállás nem sebesség */
+  const cel=ugras?0:sm(cl((d-.12*KULLO)/(.23*KULLO)));  /* képkockánként a küllőosztás 12%-ánál kezd, 35%-ánál teljes az elmosás */
+  KR.el+=(cel-KR.el)*(1-Math.exp(-dt/(cel>KR.el?.04:.25))); if(KR.el<.004)KR.el=0;   /* gyorsan lágyul, lassan élesedik: az egyenetlen képkockaidő ne villogtassa */
+  KR.th=th; KR.elozo=th; KR.r=r;
+}
+
 /* elrendezés */
 const LAMPA_KODBOL=false;
 const lay={dirty:true,W:0,H:0,dpr:1,mobil:false,drawW:0,drawH:0,baseY:0,fy:0,xr:0};
@@ -555,16 +610,16 @@ function elrendez(){
 /* a pálya: a görgetési arány (p) és az intró alapján a jelenet állapota */
 const INTRO=3.8;
 let t0=0, introKesz=!mozgas;
-const S={p:0,g:mozgas?36:39,x:0,on:mozgas?0:1,xs:0,seb:0,flare:0};
+const S={p:0,q:0,g:mozgas?36:39,x:0,on:mozgas?0:1,xs:0,seb:0,flare:0};
 function allapot(p,qi){
   let g,xo,on;
   /* g: kiterített kockasorszám (29..44), 39 = 3/4-es elölnézet balra, 43 = oldalnézet balra */
-  const forduloKi=sm(cl((p-.07)/.17)), forduloVissza=sm(cl((p-.78)/.15));
+  const forduloKi=sm(cl((p-.07)/.15)), forduloVissza=sm(cl((p-.82)/.135));   /* a gurulás .22 és .82 között: akkor az autó végig oldalnézetben van */
   g=lerp(39,43,forduloKi); g=lerp(g,39,forduloVissza);
   /* x: a középpont eltolása a nyugalmi helyhez képest (px) */
   const Wd=lay.xr+lay.drawW*.62;               /* ennyit kell menni balra, hogy kigurulljon */
-  const ki=Math.pow(cl((p-.19)/.23),2.25);     /* gyorsul */
-  const be=Math.pow(1-cl((p-.63)/.2),3);       /* lassul */
+  const ki=Math.pow(cl((p-.22)/.21),2.25);     /* gyorsul */
+  const be=Math.pow(1-cl((p-.63)/.19),3);      /* lassul */
   xo=p<.52?-Wd*ki:(lay.W-lay.xr+lay.drawW*.62)*be;
   on=1;
   if(!introKesz){
@@ -587,6 +642,7 @@ function csillag(x,y,r,sx,a,sz){ /* lámpafény: 'lighter' */
   g.addColorStop(0,`rgba(${sz},${Math.min(1,a)})`);g.addColorStop(.35,`rgba(${sz},${Math.min(1,a)*.4})`);g.addColorStop(1,`rgba(${sz},0)`);
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,6.2832);ctx.fill();ctx.restore();
 }
+let forog=false;
 function rajz(ts,st){
   const {W,H,dpr,drawW,drawH,baseY,fy,xr}=lay, ctx2=ctx;
   ctx2.setTransform(dpr,0,0,dpr,0,0); ctx2.clearRect(0,0,W,H);
@@ -622,6 +678,8 @@ function rajz(ts,st){
   const cx=xr+st.xo, left=cx-drawW/2, top=baseY-drawH*232/281, gy=baseY;
   const visible=cx+drawW*.55>0&&cx-drawW*.55<W;
   const g=st.g, kr=keret((g-29)*KD), ia=kr&&kr.a, ib=kr&&kr.b, tt2=kr?kr.t:0;
+  forog=!!(ia&&introKesz&&st.xo!==0&&ia===imgs[J1]&&kerekKesz());
+  const autoKep=forog?forgoAuto(ia,KR.th,KR.el):ia;
   /* lágy talaj-árnyék: az autóval együtt gurul és a forgással változik a szélessége (a kocka látható szélessége szerint) */
   if(visible&&ia){
     const bb=bbox(g), sw=bb[0]*drawW*.5*(1+Math.min(.18,Math.abs(st.seb)/7000)), scx=cx+(bb[1]-.5)*drawW;
@@ -633,7 +691,7 @@ function rajz(ts,st){
     /* tükörkép */
     rctx.clearRect(0,0,rc.width,rc.height);
     rctx.save(); rctx.translate(2,0); rctx.scale(1,-1); rctx.translate(0,-(drawH*232/281));
-    rctx.drawImage(tt2>.5&&ib?ib:ia,0,-drawH*(1-232/281)*0,drawW,drawH); rctx.restore();
+    rctx.drawImage(forog?autoKep:(tt2>.5&&ib?ib:ia),0,0,drawW,drawH); rctx.restore();
     rctx.globalCompositeOperation='destination-out';
     const fd=rctx.createLinearGradient(0,0,0,rc.height); fd.addColorStop(0,'rgba(0,0,0,.72)'); fd.addColorStop(1,'rgba(0,0,0,1)');
     rctx.fillStyle=fd; rctx.fillRect(0,0,rc.width,rc.height); rctx.globalCompositeOperation='source-over';
@@ -660,7 +718,7 @@ function rajz(ts,st){
   }
   if(visible&&ia){
     /* (mozgásnyom-másolatok kivéve: azok adták a szellemképet) */
-    ctx2.drawImage(ia,left,top,drawW,drawH);
+    ctx2.drawImage(autoKep,left,top,drawW,drawH);
     if(tt2>.01&&ib&&ib!==ia){ctx2.globalAlpha=tt2;ctx2.drawImage(ib,left,top,drawW,drawH);ctx2.globalAlpha=1}
     /* lámpák: a gyári fotón a LED-ek már égnek; a kódból rárajzolt fény fehér fátylat húzott az orrra (szellemkép), ezért ki van kapcsolva */
     if(LAMPA_KODBOL&&ons>.01){
@@ -697,7 +755,7 @@ function kor(ts){
   const vh=innerHeight, y=scrollY, dt=last?Math.min(.06,(ts-last)/1000):.016; last=ts;
   fej.classList.toggle('hatter',y>vh*.5);
   if(!mozgas){ /* csökkentett mozgás: egyetlen álló kép, lámpák égnek */
-    if(lay.W&&!kor.egyszer){kor.egyszer=1;rajz(0,{g:39,xo:0,on:1,flare:0,seb:0})}
+    if(lay.W)rajz(0,{g:39,xo:0,on:1,flare:0,seb:0});
     sceneRest(vh); return;
   }
   /* görgetési arány, simítva */
@@ -705,8 +763,9 @@ function kor(ts){
   const pRaw=cl(-rf.top/span);
   const k=1-Math.exp(-dt/.15);
   S.p+=(pRaw-S.p)*k; if(Math.abs(pRaw-S.p)<.00015)S.p=pRaw;
+  S.q+=(S.p-S.q)*(1-Math.exp(-dt/.12)); if(Math.abs(S.p-S.q)<.00015)S.q=S.p;
   const filmLat=rf.bottom>-80&&rf.top<vh+80;
-  let tovabb=Math.abs(pRaw-S.p)>0;
+  let tovabb=Math.abs(pRaw-S.p)>0||Math.abs(pRaw-S.q)>0;
   if(filmLat&&lay.W){
     if(!introKesz){
       if(!t0&&ivBet>=IVSZAM)t0=ts; else if(!t0&&ts>7000)t0=ts;   /* a nyitó forgás csak a kész ív után indul (legkésőbb 7 s) */
@@ -714,12 +773,14 @@ function kor(ts){
       const q2=Math.max(qi,cl(S.p/.03));
       if(q2>=1)introKesz=true;
       var st=allapot(S.p,q2); if(!t0)st.on=0; tovabb=true;
-    }else st=allapot(S.p,1);
+    }else st=allapot(S.q,1);
     /* sebesség (px/s) a mozgásnyomhoz */
     const dx=lastX===null?0:st.xo-lastX; const sebN=Math.abs(dx)>lay.W*.4?0:dx/Math.max(.001,dt); lastX=st.xo; S.seb+=(sebN-S.seb)*(1-Math.exp(-dt/.08));
     st.seb=S.seb; if(!introKesz){st.seb=0}
-    S.g+=(st.g-S.g)*(1-Math.exp(-dt/.15)); st.g=S.g;
+    if(introKesz)kerekAllapot(st.xo,lay.drawW,dt); else{KR.th=KR.elozo=KR.el=0}
+    if(KR.el>0)tovabb=true;
     rajz(ts,st);
+    if(window.__naplo)window.__naplo.push({ts,p:S.q,xo:st.xo,g:st.g,th:KR.th,el:KR.el,r:KR.r,forog:forog,bal:lay.xr+st.xo-lay.drawW/2,fent:lay.baseY-lay.drawH*232/281,w:lay.drawW,dpr:lay.dpr});   /* mérési napló (csak ha a teszt bekapcsolja) */
     /* szövegek */
     const p=S.p;
     const hf=1-sm(cl((p-.04)/.07)); hero.style.opacity=hf.toFixed(3); hero.style.transform=`translate3d(0,${((1-hf)*-24).toFixed(1)}px,0)`; hero.style.visibility=hf>.01?'visible':'hidden'; hero.style.pointerEvents=hf>.4?'auto':'none';
