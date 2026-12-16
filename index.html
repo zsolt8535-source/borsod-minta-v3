@@ -536,10 +536,10 @@ const lite=(navigator.connection&&(navigator.connection.saveData||/2g/.test(navi
 const SET=(lite||innerWidth<=860)?'m':'d';   /* telefonon és adatkímélő módban a kisebb (800 px) készlet */
 /* Sűrű kockasorozat: j=(g-29)*32, vagyis a gyári 10°-os lépések közé 31-31 számított köztes kocka kerül (kb. 0,3°-os lépés).
    j=224..448 (g=36..43). A j%32==0 kockák az eredetiek, a többi optikai árammal készült (forras/koztes.py). */
-const KD=32, J0=224, J1=448, REST=320;   /* j<56 (az autó szemből) szellemképes volt a számított kockákon: nem használjuk */
+const KD=32, J0=320, J1=448, REST=320;   /* 2026-12-16: a j<320 (nyitó forgás) számított kockái kettős képet adtak az orron: a nyitó nem forog, az autó a valódi 320-as kockával áll */   /* j<56 (az autó szemből) szellemképes volt a számított kockákon: nem használjuk */
 const imgs={}; let betoltott=0;
 /* sorrend: előbb az eredeti kockák a használat sorrendjében (nyugalmi póz, majd a fordulat), utána a fél-, végül a negyedlépések a nyugalmi pózhoz közelről kifelé */
-const SOR=[36,39,38,40,37,41,42,43].map(g=>(g-29)*KD);   /* az első a nyitó kezdő pózja (j=224), aztán a nyugalmi póz (j=320) */
+const SOR=[36,39,38,40,37,41,42,43].map(g=>(g-29)*KD).filter(j=>j>=J0);   /* az első a nyitó kezdő pózja (j=224), aztán a nyugalmi póz (j=320) */
 const JIV=320;   /* a nyitó forgás íve: j=224..320 (g=36..39) */
 const TOBBI=[]; for(let j=J0;j<=J1;j++)if(j%KD)TOBBI.push(j);
 const szint=j=>j%32===16?0:j%8===0?1:j%4===0?2:j%2===0?3:4;   /* előbb a felezők, aztán a negyedelők, végül a páratlanok */
@@ -558,7 +558,9 @@ kovetkezo();
 { const indit=()=>{ if(tovabbKez)return; tovabbKez=true; kovetkezo() }; if(document.readyState==='complete')setTimeout(indit,300); else{ addEventListener('load',()=>setTimeout(indit,300),{once:true}); setTimeout(indit,1500) } }
 /* a (lebegő) j kockaszám két szomszédos, már betöltött kockája és a köztük lévő arány */
 function keret(jd){
-  jd=cl(jd,J0,J1); const kozel=imgs[Math.round(jd)]; if(kozel)return {a:kozel,b:kozel,t:0};   /* 0,3°-os lépés: nincs átúsztatás, így nincs szellemkép */ let lo=Math.floor(jd), hi=Math.ceil(jd);
+  jd=cl(jd,J0,J1); const kozel=imgs[Math.round(jd)]; if(kozel)return {a:kozel,b:kozel,t:0};
+  /* 2026-12-16: két távoli kocka keverése helyett a legközelebbi betöltött kocka (mint a gyári konfigurátor): keverés = szellemkép */
+  { let d=1; while(d<=J1-J0){ const x=imgs[Math.round(jd)-d]||imgs[Math.round(jd)+d]; if(x)return {a:x,b:x,t:0}; d++ } }   /* 0,3°-os lépés: nincs átúsztatás, így nincs szellemkép */ let lo=Math.floor(jd), hi=Math.ceil(jd);
   while(lo>J0&&!imgs[lo])lo--; while(hi<J1&&!imgs[hi])hi++;
   if(!imgs[lo])lo=hi; if(!imgs[hi])hi=lo;
   if(!imgs[lo]){const k=Object.keys(imgs); if(!k.length)return null; lo=hi=+k[0]}
@@ -673,7 +675,7 @@ function allapot(p,qi){
   xo=p<.52?-Wd*ki:(lay.W-lay.xr+lay.drawW*.62)*be;
   on=1;
   if(!introKesz){
-    g=lerp(36,39,sm(qi)); xo=(1-sm(cl(qi*1.1)))*lay.W*.1;
+    g=39; xo=(1-sm(cl(qi*1.1)))*lay.W*.1;
     on=sm(cl((qi-.55)/.4));
   }
   /* felvillanás a befutásnál, miután megállt */
@@ -833,7 +835,12 @@ function kor(ts){
       const q2=Math.max(qi,cl(S.p/.03));
       if(q2>=1)introKesz=true;
       var st=allapot(S.p,q2); if(!t0)st.on=0; tovabb=true;
-    }else st=allapot(S.q,1);
+    }else{ st=allapot(S.q,1);
+      /* 2026-12-16: nyugalomban az autó a legközelebbi VALÓDI fotókockára (egész g) áll be, hogy állóképen ne látszódjon számított (kettős) kocka */
+      const nyug=Math.abs(pRaw-S.q)<.0004, cel=nyug?Math.round(st.g):st.g;
+      if(S.gs===undefined)S.gs=st.g;
+      S.gs+=(cel-S.gs)*(1-Math.exp(-dt/(nyug?.22:.05))); if(Math.abs(cel-S.gs)<.002)S.gs=cel; else tovabb=true;
+      st.g=S.gs; }
     /* sebesség (px/s) a mozgásnyomhoz */
     const dx=lastX===null?0:st.xo-lastX; const sebN=Math.abs(dx)>lay.W*.4?0:dx/Math.max(.001,dt); lastX=st.xo; S.seb+=(sebN-S.seb)*(1-Math.exp(-dt/.08));
     st.seb=S.seb; if(!introKesz){st.seb=0}
